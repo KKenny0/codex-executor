@@ -1,29 +1,33 @@
 # codex-executor
 
-An Agent Skill for orchestrating OpenAI Codex CLI (`codex exec`) as a bounded, non-interactive execution worker in Fast mode while keeping scoping, sandbox selection, and independent verification in the orchestrator.
+An Agent Skill for orchestrating OpenAI Codex CLI (`codex exec`) as a bounded, non-interactive execution worker while keeping scoping, sandbox selection, session tracking, and independent verification in the orchestrator.
 
 ## Prerequisites
 
 - [Codex CLI](https://github.com/openai/codex) installed and authenticated (`codex exec --help` works).
+- `jq` installed for extracting `thread_id` from `--json` event streams when resuming a worker session.
 
 ## Install
 
-### Antigravity only (physically isolated from Codex CLI)
+To prevent Codex workers from discovering an orchestrator skill that dispatches Codex itself, install into your orchestrator's dedicated skills directory rather than `~/.codex/skills/` or a shared directory (such as `~/.agents/skills/`) that Codex also scans:
 
-To ensure Codex workers never discover an orchestrator skill that dispatches Codex itself, symlink the skill directly into Antigravity's global skills directory rather than `~/.codex/skills/`:
-
-```zsh
-git clone git@github.com:KKenny0/codex-executor.git
-ln -s "$(pwd)/codex-executor/skills/codex-executor" ~/.gemini/config/skills/codex-executor
-```
-
-### Cross-agent install via `skills` CLI
+### Antigravity
 
 ```zsh
-npx skills add KKenny0/codex-executor -g
+git clone https://github.com/KKenny0/codex-executor.git
+mkdir -p ~/.gemini/config/skills
+ln -sfn "$(pwd)/codex-executor/skills/codex-executor" ~/.gemini/config/skills/codex-executor
 ```
 
-> Avoid installing this skill into `~/.codex/skills/` so `codex exec` workers do not load orchestrator dispatch instructions.
+### Claude Code
+
+```zsh
+git clone https://github.com/KKenny0/codex-executor.git
+mkdir -p ~/.claude/skills
+ln -sfn "$(pwd)/codex-executor/skills/codex-executor" ~/.claude/skills/codex-executor
+```
+
+> Avoid installing this skill into `~/.codex/skills/` or shared cross-agent skill directories (for example via global `npx skills add ... -g` if your setup symlinks into Codex) so `codex exec` workers never load orchestrator dispatch instructions.
 
 ## Structure
 
